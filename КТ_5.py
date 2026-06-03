@@ -31,27 +31,34 @@ def main():
         line = line.strip()
         if not line:
             continue
-        parts = line.split(maxsplit=2)
-        if len(parts) < 3:
+        
+        # Теперь делим строку всего на 2 части: дата и описание
+        parts = line.split(maxsplit=1)
+        if len(parts) < 2:
             continue
-        status, date_str, description = parts
+        date_str, description = parts
+        
         try:
             task_date = parse_date(date_str)
         except ValueError:
             continue
         
+        # Считаем разницу в днях
         delta = (task_date - today).days
         
-        if status == 'past' and delta < 0:
+        # Сами автоматически определяем статус по дням:
+        if delta < 0:
+            status = 'past'
             days_ago = -delta
             output = f"Прошло {days_ago} дней от {description}"
-        elif status == 'current' and delta == 0:
+        elif delta == 0:
+            status = 'current'
             output = f"Прямо щаз происходит {description}"
-        elif status == 'future' and delta > 0:
+        else: # если delta > 0
+            status = 'future'
             output = f"Осталось {delta} дней до {description}"
-        else:
-            continue
         
+        # Красим в нужный цвет в зависимости от вычисленного статуса
         color = get_status_color(status)
         print(f"{color}{output}{RESET}")
 
